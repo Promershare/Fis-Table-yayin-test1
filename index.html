@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fiş Analizi - ChatGPT</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+            max-width: 700px;
+            width: 100%;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            background: #f8f9ff;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+        
+        .upload-area:hover {
+            background: #eef1ff;
+            border-color: #764ba2;
+            transform: translateY(-2px);
+        }
+        
+        .upload-area.dragover {
+            background: #e0e7ff;
+            border-color: #4f46e5;
+            transform: scale(1.02);
+        }
+        
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .upload-text {
+            color: #666;
+            margin-bottom: 10px;
+        }
+        
+        .upload-hint {
+            color: #999;
+            font-size: 12px;
+        }
+        
+        .camera-btn {
+            width: 100%;
+            padding: 15px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .camera-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        @media (min-width: 768px) {
+            .camera-btn {
+                display: none;
+            }
+        }
+        
+        input[type="file"] {
+            display: none;
+        }
+        
+        .file-info {
+            background: linear-gradient(135deg, #f0f0f0 0%, #e8e8e8 100%);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            display: none;
+            position: relative;
+        }
+        
+        .file-info.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .file-content {
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+        
+        @media (max-width: 600px) {
+            .file-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .preview-container {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            overflow: hidden;
+            border-radius: 10px;
+            background: #fff;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .preview-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+        
+        .file-details {
+            flex: 1;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .file-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .file-name {
+            font-weight: bold;
+            color: #333;
+            font-size: 14px;
+            word-break: break-word;
+            margin-bottom: 10px;
+        }
+        
+        .file-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        
+        .file-badge {
+            background: #667eea;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .file-badge.size {
+            background: #667eea;
+        }
+        
+        .file-badge.optimized {
+            background: #10b981;
+        }
+        
+        .file-badge.dimensions {
+            background: #8b5cf6;
+        }
+        
+        .remove-file {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .remove-file:hover {
+            background: #dc2626;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+        }
+        
+        .optimization-info {
+            background: #d1fae5;
+            color: #065f46;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-top: 10px;
+            display: none;
+            border-left: 3px solid #10b981;
+        }
+        
+        .optimization-info.show {
+            display: block;
+        }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 20px;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .settings-toggle {
+            background: #f3f4f6;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+        
+        .settings-toggle:hover {
+            background: #e5e7eb;
+        }
+        
+        .settings-content {
+            display: none;
+            padding: 15px 0;
+        }
+        
+        .settings-content.show {
+            display: block;
+        }
+        
+        .setting-item {
+            margin-bottom: 15px;
+        }
+        
+        .setting-item label {
+            margin-bottom: 5px;
+            font-size: 13px;
+        }
+        
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        input[type="range"] {
+            flex: 1;
+            height: 6px;
+            border-radius: 5px;
+            background: #e0e0e0;
+            outline: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+        }
+        
+        .slider-value {
+            background: #667eea;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            min-width: 60px;
+            text-align: center;
+        }
+        
+        button[type="submit"] {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        button[type="submit"]::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        button[type="submit"]:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+        
+        button[type="submit"]:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        button[type="submit"]:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .response {
+            margin-top: 20px;
+            padding: 0;
+            border-radius: 10px;
+            display: none;
+            animation: slideIn 0.3s ease;
+            overflow: hidden;
+        }
+        
+        .response.show {
+            display: block;
+        }
+        
+        .response.success {
+            background: #d4edda;
+            border: 2px solid #c3e6cb;
+        }
+        
+        .response.error {
+            background: #f8d7da;
+            border: 2px solid #f5c6cb;
+            color: #721c24;
+            padding: 20px;
+            white-space: pre-wrap;
+        }
+        
+        .response-header {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+        }
+        
+        .response-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .response-table tr {
+            border-bottom: 1px solid #c3e6cb;
+            transition: background 0.2s;
+        }
+        
+        .response-table tr:hover {
+            background: #e8f5e9;
+        }
+        
+        .response-table tr:last-child {
+            border-bottom: none;
+        }
+        
+        .response-table td {
+            padding: 15px 20px;
+        }
+        
+        .response-table td:first-child {
+            width: 40%;
+            font-weight: 600;
+            color: #155724;
+            white-space: nowrap;
+        }
+        
+        .response-table td:last-child {
+            width: 60%;
+            color: #1e7e34;
+            word-break: break-word;
+        }
+        
+        .response-total {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .response-total td {
+            color: #92400e;
+            padding: 20px;
+        }
+        
+        .response-section {
+            background: #e8f5e9;
+            font-weight: bold;
+            color: #155724;
+        }
+        
+        .response-section td {
+            padding: 12px 20px;
+            font-size: 14px;
+            letter-spacing: 0.5px;
+        }
+        
+        .loading {
+            text-align: center;
+            color: #667eea;
+            display: none;
+            margin-top: 20px;
+        }
+        
+        .loading.show {
+            display: block;
+        }
+        
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 10px auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9ff;
+            border-radius: 10px;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧾 Fiş Analizi</h1>
+        <p class="subtitle">Fişinizi yükleyin, ChatGPT analiz etsin, Google Sheets'e kaydedelim!</p>
+        
+        <form id="uploadForm">
+            <label for="webhookUrl">n8n Webhook URL:</label>
+            <input type="text" id="webhookUrl" placeholder="https://your-n8n.com/webhook/image-upload" required>
+            
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-icon">📤</div>
+                <div class="upload-text">Fiş görselini sürükle-bırak veya tıkla</div>
+                <div class="upload-hint">PNG, JPG - Otomatik optimize edilir</div>
+                <input type="file" id="fileInput" accept="image/*" required>
+            </div>
+            
+            <button type="button" class="camera-btn" id="cameraBtn">
+                📸 Fotoğraf Çek
+            </button>
+            
+            <div class="file-info" id="fileInfo">
+                <div class="file-content">
+                    <div class="preview-container">
+                        <img id="preview" class="preview-image" alt="Önizleme">
+                    </div>
+                    <div class="file-details">
+                        <div class="file-name" id="fileName"></div>
+                        <div class="file-meta">
+                            <span class="file-badge size" id="fileSize"></span>
+                            <span class="file-badge dimensions" id="fileDimensions" style="display:none;"></span>
+                        </div>
+                        <div class="optimization-info" id="optimizationInfo"></div>
+                        <button type="button" class="remove-file" id="removeFile">
+                            🗑️ Kaldır
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="settings-toggle" id="settingsToggle">
+                <span>⚙️ Gelişmiş Ayarlar</span>
+                <span id="toggleIcon">▼</span>
+            </div>
+            
+            <div class="settings-content" id="settingsContent">
+                <div class="setting-item">
+                    <label>Maksimum Genişlik (px)</label>
+                    <div class="slider-container">
+                        <input type="range" id="maxSize" min="800" max="3000" value="2048" step="100">
+                        <span class="slider-value" id="maxSizeValue">2048px</span>
+                    </div>
+                </div>
+                
+                <div class="setting-item">
+                    <label>Görsel Kalitesi (%)</label>
+                    <div class="slider-container">
+                        <input type="range" id="quality" min="50" max="100" value="85" step="5">
+                        <span class="slider-value" id="qualityValue">85%</span>
+                    </div>
+                </div>
+            </div>
+            
+            <button type="submit" id="submitBtn">
+                <span id="btnText">🚀 Analiz Et ve Kaydet</span>
+            </button>
+        </form>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>ChatGPT fiş bilgilerini çıkarıyor...</p>
+        </div>
+        
+        <div class="response" id="response"></div>
+        
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-value" id="totalUploads">0</div>
+                <div class="stat-label">Toplam Yükleme</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="totalSaved">0 MB</div>
+                <div class="stat-label">Tasarruf</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const cameraBtn = document.getElementById('cameraBtn');
+        const fileInfo = document.getElementById('fileInfo');
+        const fileName = document.getElementById('fileName');
+        const fileSize = document.getElementById('fileSize');
+        const fileDimensions = document.getElementById('fileDimensions');
+        const preview = document.getElementById('preview');
+        const removeFile = document.getElementById('removeFile');
+        const form = document.getElementById('uploadForm');
+        const loading = document.getElementById('loading');
+        const response = document.getElementById('response');
+        const submitBtn = document.getElementById('submitBtn');
+        const btnText = document.getElementById('btnText');
+        const optimizationInfo = document.getElementById('optimizationInfo');
+        const settingsToggle = document.getElementById('settingsToggle');
+        const settingsContent = document.getElementById('settingsContent');
+        const toggleIcon = document.getElementById('toggleIcon');
+        const maxSizeSlider = document.getElementById('maxSize');
+        const maxSizeValue = document.getElementById('maxSizeValue');
+        const qualitySlider = document.getElementById('quality');
+        const qualityValue = document.getElementById('qualityValue');
+        const totalUploads = document.getElementById('totalUploads');
+        const totalSaved = document.getElementById('totalSaved');
+
+        let originalSize = 0;
+        let optimizedSize = 0;
+        let uploadCount = parseInt(localStorage.getItem('uploadCount') || '0');
+        let totalSavedBytes = parseInt(localStorage.getItem('totalSaved') || '0');
+
+        // Update stats display
+        totalUploads.textContent = uploadCount;
+        totalSaved.textContent = (totalSavedBytes / 1024 / 1024).toFixed(2) + ' MB';
+
+        // Settings toggle
+        settingsToggle.addEventListener('click', () => {
+            settingsContent.classList.toggle('show');
+            toggleIcon.textContent = settingsContent.classList.contains('show') ? '▲' : '▼';
+        });
+
+        // Slider updates
+        maxSizeSlider.addEventListener('input', (e) => {
+            maxSizeValue.textContent = e.target.value + 'px';
+        });
+
+        qualitySlider.addEventListener('input', (e) => {
+            qualityValue.textContent = e.target.value + '%';
+        });
+
+        // Upload area interactions
+        uploadArea.addEventListener('click', () => fileInput.click());
+        
+        // Camera button (mobile only)
+        cameraBtn.addEventListener('click', () => {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.capture = 'environment'; // Back camera
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    fileInput.files = e.target.files;
+                    displayFile(file);
+                }
+            };
+            input.click();
+        });
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) {
+                fileInput.files = e.dataTransfer.files;
+                displayFile(file);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                displayFile(file);
+            }
+        });
+
+        removeFile.addEventListener('click', () => {
+            fileInput.value = '';
+            fileInfo.classList.remove('show');
+            optimizationInfo.classList.remove('show');
+        });
+
+        function displayFile(file) {
+            originalSize = file.size;
+            fileName.textContent = `📎 ${file.name}`;
+            fileSize.textContent = `📦 ${formatBytes(file.size)}`;
+            
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    // Show dimensions
+                    fileDimensions.textContent = `📐 ${img.width} × ${img.height}px`;
+                    fileDimensions.style.display = 'inline-flex';
+                };
+                img.src = e.target.result;
+                preview.src = e.target.result;
+                fileInfo.classList.add('show');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function formatBytes(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + ' ' + sizes[i];
+        }
+
+        // Form submit
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const webhookUrl = document.getElementById('webhookUrl').value;
+            const file = fileInput.files[0];
+
+            if (!file) {
+                alert('Lütfen bir görsel seçin!');
+                return;
+            }
+
+            // Show loading
+            loading.classList.add('show');
+            response.classList.remove('show');
+            submitBtn.disabled = true;
+            btnText.textContent = '⏳ İşleniyor...';
+
+            try {
+                // Optimize and convert image
+                const base64 = await optimizeImage(file);
+                optimizedSize = Math.round(base64.length * 0.75); // Approximate size
+
+                // Show optimization info
+                const savedBytes = originalSize - optimizedSize;
+                if (savedBytes > 0) {
+                    optimizationInfo.innerHTML = `<strong>✅ Optimize Edildi!</strong><br>${formatBytes(savedBytes)} tasarruf (${Math.round(savedBytes/originalSize*100)}% küçültme)`;
+                    optimizationInfo.classList.add('show');
+                    fileSize.classList.remove('size');
+                    fileSize.classList.add('optimized');
+                    fileSize.textContent = `✓ ${formatBytes(optimizedSize)}`;
+                    
+                    // Update stats
+                    totalSavedBytes += savedBytes;
+                    localStorage.setItem('totalSaved', totalSavedBytes.toString());
+                    totalSaved.textContent = (totalSavedBytes / 1024 / 1024).toFixed(2) + ' MB';
+                }
+
+                // Prepare payload
+                const payload = {
+                    image: base64,
+                    mimeType: 'image/jpeg',
+                    filename: file.name
+                };
+
+                // Send to n8n webhook
+                const res = await fetch(webhookUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await res.json();
+
+                // Show response
+                loading.classList.remove('show');
+                response.classList.add('show');
+                
+                if (data.success) {
+                    response.classList.remove('error');
+                    response.classList.add('success');
+                    
+                    console.log('Full response:', data);
+                    
+                    // Check different possible data structures
+                    let responseData = data.data || data.response || data;
+                    
+                    // Emoji mapping for field names (optional, for beautification)
+                    const emojiMap = {
+                        'belge_tarihi': '📅',
+                        'Belge Tarihi': '📅',
+                        'belge_numarasi': '📄',
+                        'Belge Numarası': '📄',
+                        'tedarikci_firma': '🏢',
+                        'Tedarikçi Firma': '🏢',
+                        'tedarikci_vkn': '🆔',
+                        'Tedarikçi VKN': '🆔',
+                        'odeme_durumu': '💳',
+                        'Ödeme Durumu (Açık/Kapalı)': '💳',
+                        'alim_kategorisi': '📦',
+                        'Alım Kategorisi (Mal/Demirbaş/Gider)': '📦',
+                        'aciklama': '📝',
+                        'Açıklama (Ürün/Hizmet)': '📝',
+                        'miktar': '🔢',
+                        'Miktar': '🔢',
+                        'birim': '📏',
+                        'Birim': '📏',
+                        'birim_fiyat': '💵',
+                        'Birim Fiyat': '💵',
+                        'ara_toplam': '📊',
+                        'Ara Toplam': '📊',
+                        'kdv_orani': '📈',
+                        'KDV Oranı (%)': '📈',
+                        'kdv_tutari': '💰',
+                        'KDV Tutarı': '💰',
+                        'genel_toplam': '💵',
+                        'Genel Toplam': '💵'
+                    };
+                    
+                    // Section grouping (optional, you can customize)
+                    const sectionMap = {
+                        'BELGE BİLGİLERİ': ['Belge Tarihi', 'Belge Numarası', 'belge_tarihi', 'belge_numarasi'],
+                        'TEDARİKÇİ BİLGİLERİ': ['Tedarikçi Firma', 'Tedarikçi VKN', 'tedarikci_firma', 'tedarikci_vkn'],
+                        'İŞLEM BİLGİLERİ': ['Ödeme Durumu (Açık/Kapalı)', 'Alım Kategorisi (Mal/Demirbaş/Gider)', 'Açıklama (Ürün/Hizmet)', 'odeme_durumu', 'alim_kategorisi', 'aciklama'],
+                        'ÜRÜN BİLGİLERİ': ['Miktar', 'Birim', 'Birim Fiyat', 'Ara Toplam', 'miktar', 'birim', 'birim_fiyat', 'ara_toplam'],
+                        'VERGİ BİLGİLERİ': ['KDV Oranı (%)', 'KDV Tutarı', 'kdv_orani', 'kdv_tutari']
+                    };
+                    
+                    const totalFields = ['Genel Toplam', 'genel_toplam', 'Toplam', 'toplam'];
+                    
+                    // Check if we have data
+                    if (responseData && typeof responseData === 'object' && Object.keys(responseData).length > 0) {
+                        // Create HTML table dynamically
+                        let html = '<div class="response-header">✅ Fiş Bilgileri Google Sheets\'e Kaydedildi!</div>';
+                        html += '<table class="response-table">';
+                        
+                        // Group fields by section
+                        let processedFields = new Set();
+                        
+                        // Process sections
+                        for (const [sectionName, fields] of Object.entries(sectionMap)) {
+                            let sectionHasData = false;
+                            let sectionRows = '';
+                            
+                            for (const field of fields) {
+                                if (responseData[field] && !processedFields.has(field)) {
+                                    if (!sectionHasData) {
+                                        sectionRows += `<tr class="response-section"><td colspan="2">📋 ${sectionName}</td></tr>`;
+                                        sectionHasData = true;
+                                    }
+                                    
+                                    const emoji = emojiMap[field] || '•';
+                                    const displayName = field.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+                                    const value = responseData[field];
+                                    
+                                    sectionRows += `<tr><td>${emoji} ${displayName}</td><td>${value}</td></tr>`;
+                                    processedFields.add(field);
+                                }
+                            }
+                            
+                            if (sectionHasData) {
+                                html += sectionRows;
+                            }
+                        }
+                        
+                        // Process remaining fields (not in any section)
+                        let otherFields = '';
+                        for (const [key, value] of Object.entries(responseData)) {
+                            if (!processedFields.has(key) && !totalFields.includes(key) && value !== null && value !== undefined && value !== '') {
+                                const emoji = emojiMap[key] || '•';
+                                const displayName = key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+                                otherFields += `<tr><td>${emoji} ${displayName}</td><td>${value}</td></tr>`;
+                                processedFields.add(key);
+                            }
+                        }
+                        
+                        if (otherFields) {
+                            html += '<tr class="response-section"><td colspan="2">📋 DİĞER BİLGİLER</td></tr>';
+                            html += otherFields;
+                        }
+                        
+                        // Add total row (highlighted)
+                        for (const totalField of totalFields) {
+                            if (responseData[totalField]) {
+                                const emoji = emojiMap[totalField] || '💵';
+                                const displayName = totalField.replace(/_/g, ' ').toUpperCase();
+                                html += `<tr class="response-total"><td>${emoji} ${displayName}</td><td>${responseData[totalField]} TL</td></tr>`;
+                                break; // Only show first total field found
+                            }
+                        }
+                        
+                        html += '</table>';
+                        response.innerHTML = html;
+                    } else if (responseData && responseData.original_response) {
+                        response.innerHTML = '<div class="response-header">📄 ChatGPT Yanıtı</div>';
+                        response.innerHTML += '<div style="padding: 20px; white-space: pre-wrap;">' + responseData.original_response + '</div>';
+                    } else if (typeof data.response === 'string') {
+                        response.innerHTML = '<div class="response-header">📄 ChatGPT Yanıtı</div>';
+                        response.innerHTML += '<div style="padding: 20px; white-space: pre-wrap;">' + data.response + '</div>';
+                    } else {
+                        response.innerHTML = '<div class="response-header">📄 Yanıt</div>';
+                        response.innerHTML += '<div style="padding: 20px; white-space: pre-wrap;">' + JSON.stringify(data, null, 2) + '</div>';
+                    }
+                    
+                    // Update upload count
+                    uploadCount++;
+                    localStorage.setItem('uploadCount', uploadCount.toString());
+                    totalUploads.textContent = uploadCount;
+                } else {
+                    throw new Error(data.message || 'Bilinmeyen hata');
+                }
+
+            } catch (error) {
+                loading.classList.remove('show');
+                response.classList.add('show', 'error');
+                response.classList.remove('success');
+                response.textContent = `❌ Hata: ${error.message}`;
+            } finally {
+                submitBtn.disabled = false;
+                btnText.textContent = '🚀 Analiz Et ve Kaydet';
+            }
+        });
+
+        async function optimizeImage(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        const ctx = canvas.getContext('2d');
+                        
+                        // Get settings
+                        const maxSize = parseInt(maxSizeSlider.value);
+                        const quality = parseInt(qualitySlider.value) / 100;
+                        
+                        // Calculate new dimensions
+                        let width = img.width;
+                        let height = img.height;
+                        
+                        if (width > maxSize || height > maxSize) {
+                            if (width > height) {
+                                height = (height / width) * maxSize;
+                                width = maxSize;
+                            } else {
+                                width = (width / height) * maxSize;
+                                height = maxSize;
+                            }
+                        }
+                        
+                        canvas.width = width;
+                        canvas.height = height;
+                        
+                        // Draw with better quality
+                        ctx.imageSmoothingEnabled = true;
+                        ctx.imageSmoothingQuality = 'high';
+                        ctx.drawImage(img, 0, 0, width, height);
+                        
+                        // Convert to base64
+                        const resizedBase64 = canvas.toDataURL('image/jpeg', quality).split(',')[1];
+                        resolve(resizedBase64);
+                    };
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+    </script>
+</body>
+</html>
